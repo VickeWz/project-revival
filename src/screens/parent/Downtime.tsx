@@ -8,14 +8,17 @@ import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { DAY_KEYS, DAY_LABELS, MIN_DOWNTIME_MINUTES, clockToMinutes, downtimeLength, isValidDowntime } from "@/lib/device-rules";
+import {
+  DAY_KEYS, DAY_LABELS, MIN_DOWNTIME_MINUTES, clockToMinutes, downtimeLength, downtimeNow, formatWhen, isValidDowntime,
+} from "@/lib/device-rules";
 
 const genitive = (name: string) => (/[sxz]$/i.test(name) ? name : `${name}s`);
 
 /**
- * Skärmfri tid for one child (?childId=): a daily period when the child's iPhone is locked
- * except always-allowed apps, and earned time cannot be used. Enforced on the phone by
- * DeviceActivity and on the server by redeem_screen_time.
+ * Skärmfri tid for one child (?childId=): a daily period when the child's phone is locked
+ * except always-allowed apps, and earned time cannot be used. The switch saves at once; while it
+ * is on, the phone is locked during the chosen times. Enforced on the phone (Android's lock service,
+ * DeviceActivity on iPhone) and on the server by redeem_screen_time.
  */
 export default function Downtime() {
   const navigate = useNavigate();
@@ -30,6 +33,7 @@ export default function Downtime() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [childName, setChildName] = useState("");
+  const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
     if (!profile?.id || !childId) return;
@@ -51,10 +55,24 @@ export default function Downtime() {
     return () => { cancelled = true; };
   }, [profile?.id, childId]);
 
+  // "Pågår nu" follows the clock while the screen is open.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
   const start = clockToMinutes(startTime);
   const end = clockToMinutes(endTime);
   const valid = isValidDowntime(start, end, selectedDays);
   const back = () => navigate(childId ? `/parent?barn=${childId}` : "/parent");
+  const phone = childName ? `${genitive(childName)} telefon` : "barnets telefon";
+  const stateAt = (enabled: boolean, at: number) =>
+    downtimeNow([{ start_time: startTime, end_time: endTime, days_enabled: selectedDays, is_enabled: enabled }], at);
+  const current = stateAt(isEnabled, now);
+  const summary = !isEnabled ? "Av"
+    : current.active && current.until ? `Pågår nu, till ${formatWhen(current.until, now)}`
+    : current.next ? `${startTime}–${endTime}, börjar ${formatWhen(current.next, now)}`
+    : `${startTime}–${endTime}`;
 
   const toggleDay = (day: string) =>
     setSelectedDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]));
@@ -73,7 +91,13 @@ export default function Downtime() {
       );
       if (error) throw error;
       setIsEnabled(enabled);
-      toast.success(enabled ? "Skärmfri tid är på enligt schemat" : "Skärmfri tid är av");
+      const at = Date.now();
+      setNow(at);
+      const after = stateAt(enabled, at);
+      const Phone = phone.charAt(0).toUpperCase() + phone.slice(1);
+      if (!enabled) toast.success("Skärmfri tid är av", { description: `${Phone} kan användas med intjänad tid igen.` });
+      else if (after.active && after.until) toast.success(`Skärmfri tid är på – ${phone} låses nu`, { description: `Till ${formatWhen(after.until, at)}.` });
+      else toast.success("Skärmfri tid är på", { description: after.next ? `${Phone} låses ${formatWhen(after.next, at)}.` : undefined });
       return true;
     } catch {
       toast.error("Kunde inte spara skärmfri tid");
@@ -85,8 +109,6 @@ export default function Downtime() {
   const handleSave = async () => {
     if (await save(isEnabled)) back();
   };
-
-  const phone = childName ? `${genitive(childName)} iPhone` : "barnets iPhone";
 
   return (
     <AppScreen nav={false} back={{ label: childName || "Tillbaka", onClick: back }} title="Skärmfri tid">
@@ -106,7 +128,9 @@ export default function Downtime() {
             </span>
             <span className="min-w-0 flex-1">
               <span id="downtime-label" className="block font-semibold">Skärmfri tid</span>
-              <span className="block text-sm text-muted-foreground">{isEnabled ? `${startTime}–${endTime}` : "Av"}</span>
+              <span className={cn("block text-sm", current.active && isEnabled ? "font-semibold text-primary" : "text-muted-foreground")}>
+                {summary}
+              </span>
             </span>
             <Switch aria-labelledby="downtime-label" checked={isEnabled} disabled={saving} onCheckedChange={(enabled) => void save(enabled)} />
           </div>
@@ -164,13 +188,17 @@ export default function Downtime() {
           )}
 
           <p className="rounded-2xl bg-muted/60 p-4 text-sm text-muted-foreground">
-            På gäller under valda tider och dagar. Ändringen når {phone} när GameRun är öppet och anslutet; annars nästa gång appen öppnas. Av tar bort skärmfri tid, inte övriga appgränser eller kravet att aktivera intjänad tid. Har ni två föräldrar gäller båda era scheman.
+            När skärmfri tid är på är {phone} låst under valda tider och dagar. Reglaget sparas direkt och når telefonen
+            inom några sekunder när GameRun är igång där, annars när GameRun öppnas. Av låser upp skärmfri tid men inte
+            appgränser. Har ni två föräldrar gäller båda era scheman.
           </p>
 
-          <Button className="h-14 w-full text-base" onClick={() => void handleSave()} disabled={saving || (isEnabled && !valid)}>
-            {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {saving ? "Sparar…" : "Spara"}
-          </Button>
+          {isEnabled && (
+            <Button className="h-14 w-full text-base" onClick={() => void handleSave()} disabled={saving || !valid}>
+              {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {saving ? "Sparar…" : "Spara tider"}
+            </Button>
+          )}
         </>
       )}
     </AppScreen>
