@@ -104,6 +104,7 @@ export type Database = {
         Row: {
           app_icon: string | null
           app_name: string
+          app_packages: string[]
           category: string
           child_id: string
           created_at: string
@@ -115,6 +116,7 @@ export type Database = {
         Insert: {
           app_icon?: string | null
           app_name: string
+          app_packages?: string[]
           category?: string
           child_id: string
           created_at?: string
@@ -126,6 +128,7 @@ export type Database = {
         Update: {
           app_icon?: string | null
           app_name?: string
+          app_packages?: string[]
           category?: string
           child_id?: string
           created_at?: string
@@ -145,6 +148,35 @@ export type Database = {
           {
             foreignKeyName: "app_limits_parent_id_fkey"
             columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      child_apps: {
+        Row: {
+          child_id: string
+          label: string
+          package_name: string
+          updated_at: string
+        }
+        Insert: {
+          child_id: string
+          label: string
+          package_name: string
+          updated_at?: string
+        }
+        Update: {
+          child_id?: string
+          label?: string
+          package_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "child_apps_child_id_fkey"
+            columns: ["child_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -768,6 +800,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      child_downtime_bounds: {
+        Args: { p_at: string; p_child_id: string }
+        Returns: {
+          active_until: string
+          next_start: string
+        }[]
+      }
       claim_daily_screen_time: { Args: { p_child_id: string }; Returns: Json }
       claim_daily_steps: {
         Args: { p_day: string; p_steps: number }
@@ -825,6 +864,7 @@ export type Database = {
         Returns: number
       }
       settle_daily_screen_time: { Args: { p_child: string }; Returns: Json }
+      sync_child_apps: { Args: { p_apps: Json }; Returns: number }
     }
     Enums: {
       user_role: "parent" | "child"
