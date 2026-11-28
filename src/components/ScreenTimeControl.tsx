@@ -6,12 +6,12 @@ import { LockSettingsDrawer } from '@/components/LockSettingsDrawer';
 import { MinutePicker } from '@/components/MinutePicker';
 import { LockKeyhole, ShieldCheck, Unlock, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { useDeviceRules } from '@/hooks/useDeviceRules';
+import { usePhoneRules } from '@/components/DeviceRulesProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { claimDailyScreenTimeOnce, dailyMaxReached, formatExpiry, type DailyClaim } from '@/lib/daily-screen-time';
 import { formatClock, minutesUntil } from '@/lib/device-rules';
 import { lockModeOf, remainingSeconds } from '@/lib/screen-time';
-import { activateTime, currentSession, screenTimeAvailable, screenTimePlugin, type ScreenTimeStatus } from '@/services/screenTime';
+import { activateTime, currentSession, screenTimeAvailable, screenTimePlugin } from '@/services/screenTime';
 
 const MAX_ACTIVATION = 180;
 
@@ -22,7 +22,7 @@ const MAX_ACTIVATION = 180;
 export function ScreenTimeControl() {
   const { profile } = useAuth();
   const [balance, setBalance] = useState<number | null>(null);
-  const [status, setStatus] = useState<ScreenTimeStatus | null>(null);
+  const { status, setStatus, limits, syncError } = usePhoneRules();
   const [minutes, setMinutes] = useState(15);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -35,7 +35,6 @@ export function ScreenTimeControl() {
   const nextDowntime = status?.nextDowntimeAt ?? 0;
   const untilDowntime = nextDowntime > 0 ? minutesUntil(nextDowntime, now) : Infinity;
   const maxMinutes = Math.min(MAX_ACTIVATION, balance ?? 0, untilDowntime);
-  const { limits, syncError } = useDeviceRules(profile?.id, status, setStatus);
   const chosen = pending.current ? pending.current.minutes : Math.max(1, Math.min(minutes, maxMinutes));
 
   useEffect(() => {

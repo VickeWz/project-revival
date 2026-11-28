@@ -46,19 +46,20 @@ export function useDeviceRules(profileId: string | undefined, status: ScreenTime
           supabase.from("app_limits").select("*").eq("child_id", profileId),
         ]);
         if (downtime.error) throw downtime.error;
-        if (limits.error) throw limits.error;
         if (cancelled) return;
-        setRows((limits.data ?? []) as LimitRow[]);
 
         const downtimeJson = JSON.stringify(toNativeDowntimes(downtime.data ?? []));
         if (downtimeJson !== (statusRef.current?.downtimeJson ?? "")) {
           const next = await screenTimePlugin.setDowntime({ json: downtimeJson });
-          if (!cancelled) setStatus(next);
+          if (!cancelled) { statusRef.current = next; setStatus(next); }
         }
+        // A failed app-limit read must not prevent turning downtime off or on.
+        if (limits.error) throw limits.error;
+        setRows((limits.data ?? []) as LimitRow[]);
         const limitsJson = JSON.stringify(toNativeLimits((limits.data ?? []) as LimitRow[]));
         if (limitsJson !== (statusRef.current?.limitsJson ?? "")) {
           const next = await screenTimePlugin.setLimits({ json: limitsJson });
-          if (!cancelled) setStatus(next);
+          if (!cancelled) { statusRef.current = next; setStatus(next); }
         }
         if (!cancelled) setSyncError("");
       } catch (error) {

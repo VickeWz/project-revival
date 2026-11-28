@@ -8,6 +8,8 @@ public enum ScreenTimeState {
     public static let group = "group.com.axel.gamerun"
     /// Shields only. unblock() clears this store, so never put other restrictions in it.
     public static let store = ManagedSettingsStore(named: .init("gamerun"))
+    /// Remote downtime has its own shields; disabling it must not clear earned-time or limit locks.
+    public static let downtimeStore = ManagedSettingsStore(named: .init("gamerun.downtime"))
     /// Apps whose daily limit is used up. Never cleared by unblock(), so limits also apply while unlocked.
     public static let limitsStore = ManagedSettingsStore(named: .init("gamerun.limits"))
     public static let limitsActivity = DeviceActivityName("gamerun.limits")
@@ -70,41 +72,40 @@ public enum ScreenTimeState {
 
     /// `downtime` overrides the computed state, e.g. when a downtime callback arrives a moment early.
     public static func block(downtime: Bool? = nil) {
-        let wholePhone = lockMode == .all || (downtime ?? inDowntime)
+        let isDowntime = downtime ?? inDowntime
+        let target = isDowntime ? downtimeStore : store
+        let wholePhone = lockMode == .all || isDowntime
         guard wholePhone, !allowedSelection.applicationTokens.isEmpty else {
             // "selected" mode, or no allowed app yet: keep the per-selection shields so
             // nothing opens more than before and GameRun is never shielded by accident.
-            blockSelected()
+            blockSelected(in: target)
             return
         }
         let allowed = allowedSelection
-        store.shield.applications = nil
-        store.shield.webDomains = nil
-        store.shield.applicationCategories = .all(except: allowed.applicationTokens)
-        store.shield.webDomainCategories = .all(except: allowed.webDomainTokens)
+        target.shield.applications = nil
+        target.shield.webDomains = nil
+        target.shield.applicationCategories = .all(except: allowed.applicationTokens)
+        target.shield.webDomainCategories = .all(except: allowed.webDomainTokens)
     }
 
-    private static func blockSelected() {
+    private static func blockSelected(in target: ManagedSettingsStore) {
         let s = selection
-        store.shield.applications = s.applicationTokens.isEmpty ? nil : s.applicationTokens
-        store.shield.applicationCategories = s.categoryTokens.isEmpty ? nil : .specific(s.categoryTokens)
-        store.shield.webDomains = s.webDomainTokens.isEmpty ? nil : s.webDomainTokens
-        store.shield.webDomainCategories = s.categoryTokens.isEmpty ? nil : .specific(s.categoryTokens)
+        target.shield.applications = s.applicationTokens.isEmpty ? nil : s.applicationTokens
+        target.shield.applicationCategories = s.categoryTokens.isEmpty ? nil : .specific(s.categoryTokens)
+        target.shield.webDomains = s.webDomainTokens.isEmpty ? nil : s.webDomainTokens
+        target.shield.webDomainCategories = s.categoryTokens.isEmpty ? nil : .specific(s.categoryTokens)
     }
 
     public static func unblock() { store.clearAllSettings() }
 
     public static func reconcile() {
         let downtime = inDowntime
-        if expiresAt > Date().timeIntervalSince1970 && !downtime { return }
-        if downtime { endUnlockWindow() }
-        block(downtime: downtime)
-    }
-
-    /// Downtime ends an unlock window on the phone. The server never lets a window reach into downtime.
-    private static func endUnlockWindow() {
-        let now = Date().timeIntervalSince1970
-        if expiresAt > now { defaults?.set(now, forKey: "expiresAt") }
+        if downtime { block(downtime: true) }
+        else { downtimeStore.clearAllSettings() }
+        // Preserve the absolute unlock expiry while downtime temporarily overrides it.
+        // Also clear old-version downtime shields left in the ordinary store.
+        if expiresAt > Date().timeIntervalSince1970 { unblock() }
+        else { block(downtime: false) }
     }
 
     // MARK: - Skärmfri tid (downtime)
@@ -170,7 +171,6 @@ public enum ScreenTimeState {
     /// Called when a downtime interval starts. iOS may call slightly early, so look a minute ahead.
     public static func enforceDowntime() {
         guard downtimeEnd(at: Date().addingTimeInterval(60)) != nil else { return }
-        endUnlockWindow()
         block(downtime: true)
     }
 

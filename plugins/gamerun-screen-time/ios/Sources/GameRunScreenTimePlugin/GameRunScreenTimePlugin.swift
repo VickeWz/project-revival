@@ -200,13 +200,14 @@ public class GameRunScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject("Ogiltigt schema för skärmfri tid."); return
             }
             ScreenTimeState.saveDowntimes(rules)
-            ScreenTimeState.defaults?.set(json, forKey: "downtimeJson")
             let center = DeviceActivityCenter()
             center.stopMonitoring(center.activities.filter { ScreenTimeState.isDowntimeActivity($0) })
             let failed = rules.enumerated().filter { !self.monitorDowntime($0.element, index: $0.offset, center: center) }.count
             // Downtime is also enforced from the saved rules whenever GameRun or the monitor runs.
             ScreenTimeState.reconcile()
             if failed > 0 { call.reject("iOS kunde inte schemalägga skärmfri tid. Den gäller när GameRun öppnas."); return }
+            // Only acknowledge fully scheduled rules, so a failed schedule is retried on the next sync.
+            ScreenTimeState.defaults?.set(json, forKey: "downtimeJson")
             call.resolve(self.payload())
         }
     }

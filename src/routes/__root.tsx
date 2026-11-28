@@ -16,6 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { DeviceBindingGate } from "@/components/DeviceBindingGate";
+import { DeviceRulesProvider } from "@/components/DeviceRulesProvider";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -191,6 +192,7 @@ function RootComponent() {
       <TooltipProvider>
         <Toaster position="top-center" mobileOffset={{ top: "calc(env(safe-area-inset-top) + 0.5rem)" }} />
         <AuthProvider>
+          <DeviceRulesProvider>
           {/* Respect the iPhone "Reduce Motion" setting for every framer-motion animation. */}
           <MotionConfig reducedMotion="user">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
@@ -198,6 +200,7 @@ function RootComponent() {
             {/* A child account works on one phone only. */}
             <DeviceBindingGate />
           </MotionConfig>
+          </DeviceRulesProvider>
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>

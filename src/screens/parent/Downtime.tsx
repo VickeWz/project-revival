@@ -23,7 +23,7 @@ export default function Downtime() {
   const childId = searchParams.get("childId");
   const { profile } = useAuth();
 
-  const [isEnabled, setIsEnabled] = useState(true);
+  const [isEnabled, setIsEnabled] = useState(false);
   const [startTime, setStartTime] = useState("21:00");
   const [endTime, setEndTime] = useState("07:00");
   const [selectedDays, setSelectedDays] = useState<string[]>([...DAY_KEYS]);
@@ -59,24 +59,31 @@ export default function Downtime() {
   const toggleDay = (day: string) =>
     setSelectedDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]));
 
-  const handleSave = async () => {
-    if (!profile?.id || !childId || saving) return;
-    if (isEnabled && !valid) {
+  const save = async (enabled: boolean): Promise<boolean> => {
+    if (!profile?.id || !childId || saving) return false;
+    if (enabled && !valid) {
       toast.error(`Skärmfri tid måste vara minst ${MIN_DOWNTIME_MINUTES} minuter och gälla minst en dag.`);
-      return;
+      return false;
     }
     setSaving(true);
-    const { error } = await supabase.from("downtime_schedules").upsert(
-      { parent_id: profile.id, child_id: childId, start_time: startTime, end_time: endTime, days_enabled: selectedDays, is_enabled: isEnabled },
-      { onConflict: "parent_id,child_id" },
-    );
-    setSaving(false);
-    if (error) {
+    try {
+      const { error } = await supabase.from("downtime_schedules").upsert(
+        { parent_id: profile.id, child_id: childId, start_time: startTime, end_time: endTime, days_enabled: selectedDays, is_enabled: enabled },
+        { onConflict: "parent_id,child_id" },
+      );
+      if (error) throw error;
+      setIsEnabled(enabled);
+      toast.success(enabled ? "Skärmfri tid är på enligt schemat" : "Skärmfri tid är av");
+      return true;
+    } catch {
       toast.error("Kunde inte spara skärmfri tid");
-      return;
+      return false;
+    } finally {
+      setSaving(false);
     }
-    toast.success("Skärmfri tid är sparad", { description: "Gäller när GameRun på telefonen har synkat." });
-    back();
+  };
+  const handleSave = async () => {
+    if (await save(isEnabled)) back();
   };
 
   const phone = childName ? `${genitive(childName)} iPhone` : "barnets iPhone";
@@ -101,7 +108,7 @@ export default function Downtime() {
               <span id="downtime-label" className="block font-semibold">Skärmfri tid</span>
               <span className="block text-sm text-muted-foreground">{isEnabled ? `${startTime}–${endTime}` : "Av"}</span>
             </span>
-            <Switch aria-labelledby="downtime-label" checked={isEnabled} onCheckedChange={setIsEnabled} />
+            <Switch aria-labelledby="downtime-label" checked={isEnabled} disabled={saving} onCheckedChange={(enabled) => void save(enabled)} />
           </div>
 
           {isEnabled && (
@@ -157,7 +164,7 @@ export default function Downtime() {
           )}
 
           <p className="rounded-2xl bg-muted/60 p-4 text-sm text-muted-foreground">
-            Ändringen gäller när GameRun på {phone} har synkat, oftast när appen öppnas. Har ni två föräldrar gäller båda era scheman.
+            På gäller under valda tider och dagar. Ändringen når {phone} när GameRun är öppet och anslutet; annars nästa gång appen öppnas. Av tar bort skärmfri tid, inte övriga appgränser eller kravet att aktivera intjänad tid. Har ni två föräldrar gäller båda era scheman.
           </p>
 
           <Button className="h-14 w-full text-base" onClick={() => void handleSave()} disabled={saving || (isEnabled && !valid)}>
