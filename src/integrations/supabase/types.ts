@@ -183,6 +183,38 @@ export type Database = {
           },
         ]
       }
+      child_devices: {
+        Row: {
+          bound_at: string
+          child_id: string
+          device_id: string
+          last_seen_at: string
+          platform: string
+        }
+        Insert: {
+          bound_at?: string
+          child_id: string
+          device_id: string
+          last_seen_at?: string
+          platform: string
+        }
+        Update: {
+          bound_at?: string
+          child_id?: string
+          device_id?: string
+          last_seen_at?: string
+          platform?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "child_devices_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       child_pairing_codes: {
         Row: {
           child_id: string
@@ -307,19 +339,25 @@ export type Database = {
       }
       daily_screen_time_settings: {
         Row: {
+          boosted_subjects: string[]
           child_id: string
+          max_daily_minutes: number | null
           minutes: number
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          boosted_subjects?: string[]
           child_id: string
+          max_daily_minutes?: number | null
           minutes?: number
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          boosted_subjects?: string[]
           child_id?: string
+          max_daily_minutes?: number | null
           minutes?: number
           updated_at?: string
           updated_by?: string | null
@@ -665,6 +703,44 @@ export type Database = {
           },
         ]
       }
+      screen_time_lots: {
+        Row: {
+          child_id: string
+          earned_at: string
+          expires_at: string
+          id: number
+          minutes: number
+          remaining: number
+          source: string
+        }
+        Insert: {
+          child_id: string
+          earned_at?: string
+          expires_at?: string
+          id?: never
+          minutes: number
+          remaining: number
+          source: string
+        }
+        Update: {
+          child_id?: string
+          earned_at?: string
+          expires_at?: string
+          id?: never
+          minutes?: number
+          remaining?: number
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screen_time_lots_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       screen_time_requests: {
         Row: {
           child_id: string
@@ -756,6 +832,7 @@ export type Database = {
           earned_minutes: number
           id: string
           level: number
+          minutes_per_correct: number
           profile_id: string
           started_at: string
           subject: string
@@ -768,6 +845,7 @@ export type Database = {
           earned_minutes: number
           id: string
           level: number
+          minutes_per_correct?: number
           profile_id: string
           started_at: string
           subject: string
@@ -780,6 +858,7 @@ export type Database = {
           earned_minutes?: number
           id?: string
           level?: number
+          minutes_per_correct?: number
           profile_id?: string
           started_at?: string
           subject?: string
@@ -800,6 +879,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bind_child_device: {
+        Args: { p_device_id: string; p_platform: string }
+        Returns: Json
+      }
       child_downtime_bounds: {
         Args: { p_at: string; p_child_id: string }
         Returns: {
@@ -839,6 +922,7 @@ export type Database = {
       consume_device_change_code: { Args: { p_code: string }; Returns: Json }
       create_child_pairing_code: { Args: never; Returns: Json }
       create_device_change_code: { Args: { p_child_id: string }; Returns: Json }
+      expire_screen_time: { Args: { p_child: string }; Returns: number }
       grant_screen_time: {
         Args: {
           p_child_id: string
@@ -855,6 +939,7 @@ export type Database = {
         Args: { p_device_id: string; p_id: string; p_minutes: number }
         Returns: Json
       }
+      release_child_device: { Args: { p_child_id: string }; Returns: Json }
       set_daily_screen_time: {
         Args: { p_child_id: string; p_minutes: number }
         Returns: Json
@@ -862,6 +947,14 @@ export type Database = {
       set_daily_step_goal: {
         Args: { p_goal: number; p_import?: boolean; p_profile_id: string }
         Returns: number
+      }
+      set_max_daily_screen_time: {
+        Args: { p_child_id: string; p_minutes: number }
+        Returns: Json
+      }
+      set_task_boosts: {
+        Args: { p_child_id: string; p_subjects: string[] }
+        Returns: Json
       }
       settle_daily_screen_time: { Args: { p_child: string }; Returns: Json }
       sync_child_apps: { Args: { p_apps: Json }; Returns: number }
