@@ -113,6 +113,13 @@
       "when": 1795898959323,
       "tag": "0015_screen_time_rules_lots_boosts_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795904115305,
+      "tag": "0016_downtime_never_blocks_unlock",
+      "breakpoints": true
     }
   ]
 }
