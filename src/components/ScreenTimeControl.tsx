@@ -8,7 +8,7 @@ import { LockKeyhole, ShieldCheck, Unlock, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useDeviceRules } from '@/hooks/useDeviceRules';
 import { supabase } from '@/integrations/supabase/client';
-import { claimDailyScreenTimeOnce } from '@/lib/daily-screen-time';
+import { claimDailyScreenTimeOnce, dailyMaxReached, formatExpiry, type DailyClaim } from '@/lib/daily-screen-time';
 import { formatClock, minutesUntil } from '@/lib/device-rules';
 import { lockModeOf, remainingSeconds } from '@/lib/screen-time';
 import { activateTime, currentSession, screenTimeAvailable, screenTimePlugin, type ScreenTimeStatus } from '@/services/screenTime';
@@ -26,6 +26,7 @@ export function ScreenTimeControl() {
   const [minutes, setMinutes] = useState(15);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [budget, setBudget] = useState<DailyClaim | null>(null);
   const [now, setNow] = useState(Date.now());
   const available = screenTimeAvailable();
   const pending = useRef<{ id: string; minutes: number } | null>(null);
@@ -45,10 +46,12 @@ export function ScreenTimeControl() {
       if (refreshing || document.visibilityState === 'hidden') return;
       refreshing = true;
       try {
-        // Today's base time from the parent, once per day (the database never gives it twice).
+        // Today's base time and the 48-hour expiry, at most once a minute (the database never gives twice).
         const daily = await claimDailyScreenTimeOnce(profile.id);
         if (daily && !cancelled) {
+          setBudget(daily);
           if (daily.expiredMinutes > 0) toast(`${daily.expiredMinutes} min oanvänd grundtid från i går har gått ut`);
+          if (daily.expiredOldMinutes > 0) toast(`${daily.expiredOldMinutes} min skärmtid har gått ut`, { description: 'Tid gäller i 48 timmar.' });
           if (daily.grantedMinutes > 0) toast.success(`+${daily.grantedMinutes} min grundtid för i dag`);
         }
         const { data, error: balanceError } = await supabase.from('screen_time_balance')
@@ -108,6 +111,7 @@ export function ScreenTimeControl() {
           {balance === null ? '—' : balance}
           <span className="ml-2 text-xl font-semibold text-muted-foreground">min</span>
         </p>
+        <BudgetNote budget={budget} balance={balance} />
       </div>
 
       {error && <p role="alert" className="text-sm text-destructive">{available ? error : 'Kunde inte läsa saldot.'}</p>}
@@ -200,5 +204,27 @@ export function ScreenTimeControl() {
         )}
       </div>
     </section>
+  );
+}
+
+/** When minutes next run out (they last 48 hours) and how far today's max has come. */
+function BudgetNote({ budget, balance }: { budget: DailyClaim | null; balance: number | null }) {
+  if (!budget) return null;
+  const expiring = budget.nextExpiryAt !== null && budget.nextExpiryMinutes > 0 && (balance ?? 0) > 0;
+  const max = budget.maxDailyMinutes;
+  if (!expiring && max === null) return null;
+  return (
+    <div className="mt-2 space-y-0.5 text-sm">
+      {expiring && (
+        <p className="text-muted-foreground">
+          {Math.min(budget.nextExpiryMinutes, balance ?? 0)} min går ut {formatExpiry(budget.nextExpiryAt!)}
+        </p>
+      )}
+      {max !== null && (
+        dailyMaxReached(budget)
+          ? <p className="font-semibold text-foreground">Dagens max ({max} min) är nått. Ny tid sparas från i morgon.</p>
+          : <p className="text-muted-foreground">Dagens max: {budget.receivedToday} av {max} min</p>
+      )}
+    </div>
   );
 }

@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
+import { DeviceBindingGate } from "@/components/DeviceBindingGate";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -194,6 +195,8 @@ function RootComponent() {
           <MotionConfig reducedMotion="user">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            {/* A child account works on one phone only. */}
+            <DeviceBindingGate />
           </MotionConfig>
         </AuthProvider>
       </TooltipProvider>
