@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Button } from "@/components/ui/button";
 import { ActivityRing } from "@/components/ActivityRing";
 import { AppScreen } from "@/components/layout/AppScreen";
@@ -8,7 +8,9 @@ import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivityGoal } from "@/hooks/useActivityGoal";
 import { healthKitService, type HealthData } from "@/services/healthKit";
-import { STEPS_PER_MINUTE, formatPassDistance } from "@/lib/pass-metrics";
+import { formatPassDistance } from "@/lib/pass-metrics";
+import { describeSteps } from "@/lib/movement-formula";
+import { useMovementFormula } from "@/hooks/useMovementFormula";
 import { createDailyStepSync } from "@/lib/daily-steps";
 import { claimYesterdayOnce, createStepRewardSync, type StepClaim } from "@/lib/step-rewards";
 import { MINUTES_PER_CORRECT } from "@/lib/tasks/rewards";
@@ -23,6 +25,10 @@ import { toast } from "sonner";
 export default function ChildDashboard() {
   const { profile } = useAuth();
   const { dailyStepGoal } = useActivityGoal();
+  // The child's steps per minute decide when a new whole minute is worth claiming.
+  const { formula } = useMovementFormula();
+  const stepsPerMinuteRef = useRef(formula.stepsPerMinute);
+  stepsPerMinuteRef.current = formula.stepsPerMinute;
   const [healthData, setHealthData] = useState<HealthData | null>(null);
   const [earnedToday, setEarnedToday] = useState<number | null>(null);
   const [status, setStatus] = useState(healthKitService.isAvailable() ? "Hämtar från Hälsa…" : "Steg visas i iPhone-appen.");
@@ -48,7 +54,7 @@ export default function ChildDashboard() {
     let cancelled = false;
     let stop = () => {};
     const share = isChild && profile ? createDailyStepSync(profile.id) : null;
-    const reward = isChild ? createStepRewardSync() : null;
+    const reward = isChild ? createStepRewardSync(undefined, undefined, () => stepsPerMinuteRef.current) : null;
     let readingDay = format(new Date(), "yyyy-MM-dd");
 
     const credited = (claim: StepClaim | null, day: string) => {
@@ -128,7 +134,7 @@ export default function ChildDashboard() {
       <section aria-labelledby="earn-heading" className="space-y-3">
         <h2 id="earn-heading" className="font-display text-lg font-semibold">Tjäna mer tid</h2>
         <div className="grid grid-cols-2 gap-3">
-          <EarnTile to="/pass?del=rorelse" icon={Footprints} title="Rörelse" text={`${STEPS_PER_MINUTE} steg = 1 min`} />
+          <EarnTile to="/pass?del=rorelse" icon={Footprints} title="Rörelse" text={describeSteps(formula)} />
           <EarnTile to="/pass?del=uppgifter" icon={Brain} title="Uppgifter" text={`Rätt svar = ${MINUTES_PER_CORRECT} min`} />
         </div>
       </section>

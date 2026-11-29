@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "@/lib/router-compat";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 const questions = [
-  ["Hur tjänar jag skärmtid?", "Stegen under ett pass hämtas från din iPhone. Varje 200 steg ger 1 minut. När du avslutar passet stäms stegen av mot Hälsa och tiden sparas."],
+  ["Hur tjänar jag skärmtid?", "Under ett pass räknas stegen och sträckan, som mäts med GPS. Hur många steg som ger en minut beror på din ålder (din förälder kan ändra det), och varje kilometer ger extra tid. Steg på stället ger ingen sträcka och räknas som vardagssteg. Vardagssteg utanför pass ger också tid, upp till ett tak per dag. När du avslutar passet stäms stegen av mot Hälsa och tiden sparas."],
   ["Varför uppdateras inte stegen?", "Kontrollera att GameRun får läsa steg och distans i iPhones Hälsa-inställningar. Rörelsesensorn ger snabbare uppdateringar under pass, men iPhone kan leverera uppgifterna med fördröjning."],
   ["Hur kopplar jag mitt konto till en förälder?", "Din förälder kan välja Lägg till barn och koppla ditt konto med dina inloggningsuppgifter."],
   ["Hur ber jag om extra tid?", "Öppna din profil, välj antal minuter och skicka en förfrågan till din kopplade förälder."],

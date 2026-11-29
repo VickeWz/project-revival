@@ -14,6 +14,8 @@ export default function PrivacyPolicy() {
         "Steg, distans och aktivitetsminuter från Hälsa och rörelsesensorn",
         "E-postadress och namn för ditt konto",
         "Skärmtidssaldo och sparad aktivitet",
+        "Under pass: sträckan i meter, mätt med GPS medan passet pågår. Var du har varit sparas inte.",
+        "Barnets födelseår, om en förälder anger det",
         "Kopplingar mellan föräldrar och barn",
         "Ett id för barnets telefon som GameRun skapar (inte telefonnummer eller IMEI), så att ett barnkonto bara kan användas på en telefon",
         "Om barnet har Android: namnen på apparna på telefonens hemskärm, så att föräldern kan välja appar för appgränser. Inga ikoner eller användningstider skickas.",
