@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Signed in users read challenges" ON public.movement_challenges;
+CREATE POLICY "Signed in users read active challenges" ON public.movement_challenges FOR SELECT TO authenticated USING (active);

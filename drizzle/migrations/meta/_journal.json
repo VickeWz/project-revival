@@ -134,6 +134,13 @@
       "when": 1796056270606,
       "tag": "0018_movement_formula_and_challenges",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796056410316,
+      "tag": "0019_movement_challenges_read_active_only",
+      "breakpoints": true
     }
   ]
 }
