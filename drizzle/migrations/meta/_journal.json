@@ -127,6 +127,13 @@
       "when": 1795980739925,
       "tag": "0017_tasks_no_daily_cap",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796056270606,
+      "tag": "0018_movement_formula_and_challenges",
+      "breakpoints": true
     }
   ]
 }

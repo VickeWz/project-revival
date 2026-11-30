@@ -248,26 +248,35 @@ export type Database = {
         Row: {
           earned_minutes: number
           ended_at: string
+          gps_meters: number | null
           id: string
           profile_id: string
           started_at: string
           steps: number
+          verified_meters: number
+          verified_steps: number
         }
         Insert: {
           earned_minutes: number
           ended_at: string
+          gps_meters?: number | null
           id: string
           profile_id: string
           started_at: string
           steps: number
+          verified_meters?: number
+          verified_steps?: number
         }
         Update: {
           earned_minutes?: number
           ended_at?: string
+          gps_meters?: number | null
           id?: string
           profile_id?: string
           started_at?: string
           steps?: number
+          verified_meters?: number
+          verified_steps?: number
         }
         Relationships: [
           {
@@ -339,26 +348,38 @@ export type Database = {
       }
       daily_screen_time_settings: {
         Row: {
+          birth_year: number | null
           boosted_subjects: string[]
           child_id: string
+          daily_steps_max_minutes: number | null
           max_daily_minutes: number | null
           minutes: number
+          minutes_per_km: number | null
+          steps_per_minute: number | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          birth_year?: number | null
           boosted_subjects?: string[]
           child_id: string
+          daily_steps_max_minutes?: number | null
           max_daily_minutes?: number | null
           minutes?: number
+          minutes_per_km?: number | null
+          steps_per_minute?: number | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          birth_year?: number | null
           boosted_subjects?: string[]
           child_id?: string
+          daily_steps_max_minutes?: number | null
           max_daily_minutes?: number | null
           minutes?: number
+          minutes_per_km?: number | null
+          steps_per_minute?: number | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -495,27 +516,114 @@ export type Database = {
           },
         ]
       }
+      movement_challenge_rewards: {
+        Row: {
+          challenge_id: string
+          child_id: string
+          minutes: number
+          pass_id: string | null
+          period_start: string
+          rewarded_at: string
+        }
+        Insert: {
+          challenge_id: string
+          child_id: string
+          minutes: number
+          pass_id?: string | null
+          period_start: string
+          rewarded_at?: string
+        }
+        Update: {
+          challenge_id?: string
+          child_id?: string
+          minutes?: number
+          pass_id?: string | null
+          period_start?: string
+          rewarded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movement_challenge_rewards_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "movement_challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movement_challenge_rewards_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      movement_challenges: {
+        Row: {
+          active: boolean
+          description: string
+          id: string
+          kind: string
+          min_meters: number
+          period: string
+          reward_minutes: number
+          sort: number
+          target: number
+          title: string
+        }
+        Insert: {
+          active?: boolean
+          description?: string
+          id: string
+          kind: string
+          min_meters?: number
+          period: string
+          reward_minutes: number
+          sort?: number
+          target: number
+          title: string
+        }
+        Update: {
+          active?: boolean
+          description?: string
+          id?: string
+          kind?: string
+          min_meters?: number
+          period?: string
+          reward_minutes?: number
+          sort?: number
+          target?: number
+          title?: string
+        }
+        Relationships: []
+      }
       movement_day_credits: {
         Row: {
           credited_minutes: number
           daily_steps: number
           day: string
+          pass_gps_meters: number
           pass_steps: number
           profile_id: string
+          verified_pass_steps: number
         }
         Insert: {
           credited_minutes?: number
           daily_steps?: number
           day: string
+          pass_gps_meters?: number
           pass_steps?: number
           profile_id: string
+          verified_pass_steps?: number
         }
         Update: {
           credited_minutes?: number
           daily_steps?: number
           day?: string
+          pass_gps_meters?: number
           pass_steps?: number
           profile_id?: string
+          verified_pass_steps?: number
         }
         Relationships: [
           {
@@ -901,6 +1009,7 @@ export type Database = {
           p_day: string
           p_distance: number
           p_ended_at: string
+          p_gps_meters?: number
           p_id: string
           p_started_at: string
           p_steps: number
@@ -934,12 +1043,46 @@ export type Database = {
       }
       is_child_of_profile: { Args: { profile_id: string }; Returns: boolean }
       is_parent_of_profile: { Args: { profile_id: string }; Returns: boolean }
+      movement_challenge_progress: {
+        Args: { p_child: string; p_day: string }
+        Returns: {
+          challenge_id: string
+          period_start: string
+          progress: number
+          progress_with_today: number
+          rewarded: boolean
+          today_meters: number
+        }[]
+      }
+      movement_challenges_today: { Args: never; Returns: Json }
+      movement_day_minutes: {
+        Args: { p_day: string; p_profile: string }
+        Returns: number
+      }
+      movement_formula: {
+        Args: { p_child: string }
+        Returns: Record<string, unknown>
+      }
+      movement_streak: {
+        Args: {
+          p_child: string
+          p_end: string
+          p_min: number
+          p_start: string
+          p_with: string
+        }
+        Returns: number
+      }
       owns_profile: { Args: { profile_id: string }; Returns: boolean }
       redeem_screen_time: {
         Args: { p_device_id: string; p_id: string; p_minutes: number }
         Returns: Json
       }
       release_child_device: { Args: { p_child_id: string }; Returns: Json }
+      reward_movement_challenges: {
+        Args: { p_child: string; p_day: string; p_pass: string }
+        Returns: Json
+      }
       set_daily_screen_time: {
         Args: { p_child_id: string; p_minutes: number }
         Returns: Json
@@ -950,6 +1093,16 @@ export type Database = {
       }
       set_max_daily_screen_time: {
         Args: { p_child_id: string; p_minutes: number }
+        Returns: Json
+      }
+      set_movement_formula: {
+        Args: {
+          p_birth_year: number
+          p_child_id: string
+          p_daily_steps_max_minutes: number
+          p_minutes_per_km: number
+          p_steps_per_minute: number
+        }
         Returns: Json
       }
       set_task_boosts: {
