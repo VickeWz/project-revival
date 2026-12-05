@@ -8,6 +8,7 @@ import { GameRunLogo } from "@/components/GameRunLogo";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { authEmailOrigin } from "@/lib/auth-email-origin";
 
 type UserType = 'parent' | 'child' | null;
 type AuthMode = 'signup' | 'signin';
@@ -98,9 +99,7 @@ export default function Login() {
       setResetFeedback({ message: 'Ange din e-postadress först.', failed: true });
       return;
     }
-    const origin = window.location.origin.startsWith('http')
-      ? window.location.origin
-      : 'https://second-life-project-archive.lovable.app';
+    const origin = authEmailOrigin(window.location.origin);
     setResetPending(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {

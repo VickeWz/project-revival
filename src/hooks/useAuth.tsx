@@ -2,6 +2,7 @@ import type React from 'react';
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { authEmailOrigin } from '@/lib/auth-email-origin';
 
 interface Profile {
   id: string;
@@ -88,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         password,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: authEmailOrigin(window.location.origin),
           // Profile (and a child's screen-time balance) is created by a database trigger.
           data: { display_name: displayName, role },
         },
