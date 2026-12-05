@@ -25,6 +25,7 @@ export type Database = {
           steps: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active_minutes?: number
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           id: string
           parent_id: string
         }
+        ComputedFields: never
         Insert: {
           app_icon?: string | null
           app_name: string
@@ -113,6 +115,7 @@ export type Database = {
           is_enabled: boolean
           parent_id: string
         }
+        ComputedFields: never
         Insert: {
           app_icon?: string | null
           app_name: string
@@ -161,6 +164,7 @@ export type Database = {
           package_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           label: string
@@ -191,6 +195,7 @@ export type Database = {
           last_seen_at: string
           platform: string
         }
+        ComputedFields: never
         Insert: {
           bound_at?: string
           child_id: string
@@ -222,6 +227,7 @@ export type Database = {
           consumed_at: string | null
           expires_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           code_hash: string
@@ -256,6 +262,7 @@ export type Database = {
           verified_meters: number
           verified_steps: number
         }
+        ComputedFields: never
         Insert: {
           earned_minutes: number
           ended_at: string
@@ -294,6 +301,7 @@ export type Database = {
           day: string
           steps: number
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           day: string
@@ -322,6 +330,7 @@ export type Database = {
           granted_at: string
           minutes: number
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           day: string
@@ -356,9 +365,11 @@ export type Database = {
           minutes: number
           minutes_per_km: number | null
           steps_per_minute: number | null
+          task_level: number | null
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           birth_year?: number | null
           boosted_subjects?: string[]
@@ -368,6 +379,7 @@ export type Database = {
           minutes?: number
           minutes_per_km?: number | null
           steps_per_minute?: number | null
+          task_level?: number | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -380,6 +392,7 @@ export type Database = {
           minutes?: number
           minutes_per_km?: number | null
           steps_per_minute?: number | null
+          task_level?: number | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -406,6 +419,7 @@ export type Database = {
           child_id: string
           failed_attempts: number
         }
+        ComputedFields: never
         Insert: {
           blocked_until?: string | null
           child_id: string
@@ -434,6 +448,7 @@ export type Database = {
           created_by: string
           expires_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           code_hash: string
@@ -477,6 +492,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -525,6 +541,7 @@ export type Database = {
           period_start: string
           rewarded_at: string
         }
+        ComputedFields: never
         Insert: {
           challenge_id: string
           child_id: string
@@ -571,6 +588,7 @@ export type Database = {
           target: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           description?: string
@@ -607,6 +625,7 @@ export type Database = {
           profile_id: string
           verified_pass_steps: number
         }
+        ComputedFields: never
         Insert: {
           credited_minutes?: number
           daily_steps?: number
@@ -642,6 +661,7 @@ export type Database = {
           id: string
           parent_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -677,6 +697,7 @@ export type Database = {
           failed_attempts: number
           parent_id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_until?: string | null
           failed_attempts?: number
@@ -709,6 +730,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -740,6 +762,7 @@ export type Database = {
           minutes_remaining: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           last_updated?: string
@@ -771,6 +794,7 @@ export type Database = {
           parent_id: string
           request_id: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -821,6 +845,7 @@ export type Database = {
           remaining: number
           source: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           earned_at?: string
@@ -859,6 +884,7 @@ export type Database = {
           responded_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -897,29 +923,39 @@ export type Database = {
       screen_time_sessions: {
         Row: {
           balance_after: number
+          consumed_lots: Json | null
           device_id: string
+          ended_at: string | null
           expires_at: string
           id: string
           minutes: number
           profile_id: string
+          refunded_minutes: number
           started_at: string
         }
+        ComputedFields: never
         Insert: {
           balance_after: number
+          consumed_lots?: Json | null
           device_id: string
+          ended_at?: string | null
           expires_at: string
           id: string
           minutes: number
           profile_id: string
+          refunded_minutes?: number
           started_at?: string
         }
         Update: {
           balance_after?: number
+          consumed_lots?: Json | null
           device_id?: string
+          ended_at?: string | null
           expires_at?: string
           id?: string
           minutes?: number
           profile_id?: string
+          refunded_minutes?: number
           started_at?: string
         }
         Relationships: [
@@ -946,6 +982,7 @@ export type Database = {
           subject: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           correct: number
           created_at?: string
@@ -1029,8 +1066,12 @@ export type Database = {
       }
       consume_child_pairing_code: { Args: { p_code: string }; Returns: Json }
       consume_device_change_code: { Args: { p_code: string }; Returns: Json }
-      create_child_pairing_code: { Args: never; Returns: Json }
+      create_child_pairing_code: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       create_device_change_code: { Args: { p_child_id: string }; Returns: Json }
+      end_screen_time_session: { Args: { p_id: string }; Returns: Json }
       expire_screen_time: { Args: { p_child: string }; Returns: number }
       grant_screen_time: {
         Args: {
@@ -1054,7 +1095,10 @@ export type Database = {
           today_meters: number
         }[]
       }
-      movement_challenges_today: { Args: never; Returns: Json }
+      movement_challenges_today: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       movement_day_minutes: {
         Args: { p_day: string; p_profile: string }
         Returns: number
@@ -1107,6 +1151,10 @@ export type Database = {
       }
       set_task_boosts: {
         Args: { p_child_id: string; p_subjects: string[] }
+        Returns: Json
+      }
+      set_task_level: {
+        Args: { p_child_id: string; p_level: number }
         Returns: Json
       }
       settle_daily_screen_time: { Args: { p_child: string }; Returns: Json }

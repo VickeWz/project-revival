@@ -141,6 +141,13 @@
       "when": 1796056410316,
       "tag": "0019_movement_challenges_read_active_only",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796499840345,
+      "tag": "0020_end_unlock_and_lock_task_level",
+      "breakpoints": true
     }
   ]
 }

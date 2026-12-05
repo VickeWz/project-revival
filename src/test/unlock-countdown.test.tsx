@@ -43,6 +43,10 @@ describe("countdown arithmetic", () => {
     expect(unusedMinutes(START + 59_000, START)).toBe(0);
     expect(unusedMinutes(START - 1, START)).toBe(0);
   });
+
+  it("returns 19 whole minutes from a 30-minute unlock ended after 10 minutes and 20 seconds", () => {
+    expect(unusedMinutes(START + 30 * 60_000, START + 10 * 60_000 + 20_000)).toBe(19);
+  });
 });
 
 describe("useSecondTicker", () => {
