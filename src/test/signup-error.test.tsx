@@ -30,3 +30,18 @@ it.each([
   expect(mocks.signUp).toHaveBeenLastCalledWith("signup-check@example.com", "replacement-fixture", "Test", "parent");
   expect(await screen.findByRole("heading", { name: "Välkommen tillbaka" })).toBeInTheDocument();
 });
+
+it("lets an existing account switch to sign-in without another signup attempt", async () => {
+  mocks.signUp.mockResolvedValueOnce({ error: Object.assign(new Error("User already registered"), { code: "user_already_exists" }) });
+  render(<Login />);
+  fireEvent.click(screen.getByRole("button", { name: /Jag är förälder/ }));
+  fireEvent.change(screen.getByLabelText("Namn"), { target: { value: "Test" } });
+  fireEvent.change(screen.getByLabelText("E-post"), { target: { value: "existing-check@example.com" } });
+  fireEvent.change(screen.getByLabelText("Lösenord"), { target: { value: "test-fixture" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Skapa konto$/ }));
+  await screen.findByRole("alert");
+  fireEvent.click(screen.getByRole("button", { name: /^Logga in$/ }));
+  expect(screen.getByLabelText("E-post")).toHaveValue("existing-check@example.com");
+  expect(screen.getByRole("button", { name: "Glömt lösenordet?" })).toBeEnabled();
+  expect(mocks.signUp).toHaveBeenCalledTimes(1);
+});

@@ -63,9 +63,13 @@ export default function Login() {
         if (error) {
           const weakPassword = ("code" in error && error.code === "weak_password")
             || /password.*(?:weak|easy to guess)/i.test(error.message);
+          const emailAlreadyUsed = ("code" in error && ["user_already_exists", "email_exists"].includes(String(error.code)))
+            || /user already registered|email already (?:registered|exists)/i.test(error.message);
           const message = weakPassword
             ? "Lösenordet är för lätt att gissa eller finns i kända lösenordsläckor. Välj ett längre, unikt lösenord, gärna en lösenfras med flera ord."
-            : "Kunde inte skapa kontot. Kontrollera uppgifterna och försök igen.";
+            : emailAlreadyUsed
+              ? "E-postadressen används redan av ett konto. Logga in i stället, eller välj Glömt lösenordet? om du behöver återställa lösenordet."
+              : "Kunde inte skapa kontot. Kontrollera uppgifterna och försök igen.";
           setSignupError(message);
           toast.error(message);
         } else if (needsConfirmation) {
