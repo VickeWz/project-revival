@@ -621,6 +621,7 @@ export type Database = {
           daily_steps: number
           day: string
           pass_gps_meters: number
+          pass_minutes: number
           pass_steps: number
           profile_id: string
           verified_pass_steps: number
@@ -631,6 +632,7 @@ export type Database = {
           daily_steps?: number
           day: string
           pass_gps_meters?: number
+          pass_minutes?: number
           pass_steps?: number
           profile_id: string
           verified_pass_steps?: number
@@ -640,6 +642,7 @@ export type Database = {
           daily_steps?: number
           day?: string
           pass_gps_meters?: number
+          pass_minutes?: number
           pass_steps?: number
           profile_id?: string
           verified_pass_steps?: number
@@ -1106,6 +1109,15 @@ export type Database = {
       movement_formula: {
         Args: { p_child: string }
         Returns: Record<string, unknown>
+      }
+      movement_pass_minutes: {
+        Args: {
+          p_meters: number
+          p_minutes_per_km: number
+          p_steps: number
+          p_steps_per_minute: number
+        }
+        Returns: number
       }
       movement_streak: {
         Args: {
