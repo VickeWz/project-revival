@@ -21,6 +21,8 @@ export default function Login() {
   const [displayName, setDisplayName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [signupError, setSignupError] = useState<string | null>(null);
+  const [resetPending, setResetPending] = useState(false);
+  const [resetFeedback, setResetFeedback] = useState<{ message: string; failed: boolean } | null>(null);
   
   const { signUp, signIn } = useAuth();
 
@@ -88,18 +90,36 @@ export default function Login() {
   };
 
   const handleForgotPassword = async () => {
+    if (resetPending) return;
+    toast.dismiss();
+    setSignupError(null);
+    setResetFeedback(null);
     if (!email) {
-      toast.error('Ange din e-postadress först.');
+      setResetFeedback({ message: 'Ange din e-postadress först.', failed: true });
       return;
     }
     const origin = window.location.origin.startsWith('http')
       ? window.location.origin
       : 'https://second-life-project-archive.lovable.app';
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${origin}/reset-password`,
-    });
-    if (error) toast.error("Kunde inte slutföra begäran. Kontrollera uppgifterna och försök igen.");
-    else toast.success('Kontrollera din e-post för en länk för att återställa lösenordet.');
+    setResetPending(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${origin}/reset-password`,
+      });
+      if (error) {
+        const rateLimited = error.code === 'over_email_send_rate_limit' || error.status === 429;
+        const seconds = error.message.match(/after (\d+) seconds/i)?.[1];
+        setResetFeedback({ failed: true, message: rateLimited
+          ? `Du har redan begärt en återställningslänk. Kontrollera inkorgen och skräpposten. Vänta ${seconds ? `${seconds} sekunder` : 'en stund'} innan du försöker igen.`
+          : 'Kunde inte begära en återställningslänk. Kontrollera e-postadressen och försök igen.' });
+      } else {
+        setResetFeedback({ failed: false, message: 'Begäran är mottagen. Om e-postadressen hör till ett konto får du en återställningslänk. Kontrollera även skräpposten.' });
+      }
+    } catch {
+      setResetFeedback({ failed: true, message: 'Kunde inte nå tjänsten. Kontrollera din internetanslutning och försök igen.' });
+    } finally {
+      setResetPending(false);
+    }
   };
 
   const handleSwitchToSignIn = () => {
@@ -254,13 +274,20 @@ export default function Login() {
               >
                 {isLoading ? 'Loggar in…' : 'Logga in'}
               </Button>
-              <button
+              <Button
                 type="button"
+                variant="link"
                 onClick={handleForgotPassword}
+                disabled={resetPending || isLoading}
                 className="w-full text-center text-sm text-primary hover:underline"
               >
-                Glömt lösenordet?
-              </button>
+                {resetPending ? 'Begär länk…' : 'Glömt lösenordet?'}
+              </Button>
+              {resetFeedback && (
+                <p role={resetFeedback.failed ? 'alert' : 'status'} className={`text-sm ${resetFeedback.failed ? 'text-destructive' : 'text-muted-foreground'}`}>
+                  {resetFeedback.message}
+                </p>
+              )}
             </form>
 
             <p className="text-center text-sm text-muted-foreground mt-6">
