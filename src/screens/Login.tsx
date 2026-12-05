@@ -20,6 +20,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [signupError, setSignupError] = useState<string | null>(null);
   
   const { signUp, signIn } = useAuth();
 
@@ -41,6 +42,8 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
+    setSignupError(null);
     setIsLoading(true);
 
     try {
@@ -58,7 +61,13 @@ export default function Login() {
         const { error, needsConfirmation } = await signUp(email, password, displayName, userType ?? "child");
         setIsLoading(false);
         if (error) {
-          toast.error("Kunde inte slutföra begäran. Kontrollera uppgifterna och försök igen.");
+          const weakPassword = ("code" in error && error.code === "weak_password")
+            || /password.*(?:weak|easy to guess)/i.test(error.message);
+          const message = weakPassword
+            ? "Lösenordet är för lätt att gissa eller finns i kända lösenordsläckor. Välj ett längre, unikt lösenord, gärna en lösenfras med flera ord."
+            : "Kunde inte skapa kontot. Kontrollera uppgifterna och försök igen.";
+          setSignupError(message);
+          toast.error(message);
         } else if (needsConfirmation) {
           toast.success('Kontot är skapat! Bekräfta via e-post och logga sedan in.');
           setAuthMode('signin');
@@ -68,6 +77,9 @@ export default function Login() {
       }
     } catch {
       setIsLoading(false);
+      if (authMode === 'signup') {
+        setSignupError("Kunde inte nå tjänsten. Kontrollera din internetanslutning och försök igen.");
+      }
     }
   };
 
@@ -307,9 +319,17 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
+                  aria-invalid={signupError ? true : undefined}
+                  aria-describedby={signupError ? "signup-error" : undefined}
                   className="bg-muted border-border"
                 />
               </div>
+
+              {signupError && (
+                <p id="signup-error" role="alert" className="text-sm text-destructive">
+                  {signupError}
+                </p>
+              )}
 
               <Button
                 type="submit"
