@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { AskParentTime } from '@/components/AskParentTime';
+import { EndUnlockButton } from '@/components/EndUnlockButton';
 import { LockSettingsDrawer } from '@/components/LockSettingsDrawer';
 import { MinutePicker } from '@/components/MinutePicker';
 import { LockKeyhole, ShieldCheck, Unlock, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useSecondTicker } from '@/hooks/useSecondTicker';
 import { usePhoneRules } from '@/components/DeviceRulesProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { claimDailyScreenTimeOnce, dailyMaxReached, formatExpiry, type DailyClaim } from '@/lib/daily-screen-time';
 import { formatClock, minutesUntil } from '@/lib/device-rules';
-import { lockModeOf, remainingSeconds } from '@/lib/screen-time';
-import { activateTime, currentSession, screenTimeAvailable, screenTimePlugin } from '@/services/screenTime';
+import { formatCountdown, lockModeOf, remainingSeconds } from '@/lib/screen-time';
+import { activateTime, currentSession, endScreenTimeSession, endWindow, screenTimeAvailable, screenTimePlugin } from '@/services/screenTime';
 
 const MAX_ACTIVATION = 180;
 
@@ -31,6 +33,9 @@ export function ScreenTimeControl() {
   const available = screenTimeAvailable();
   const pending = useRef<{ id: string; minutes: number } | null>(null);
   const active = status ? remainingSeconds(status.expiresAt, now) : 0;
+  // The countdown moves every second, computed from the absolute end time (the 3-second poll below
+  // only reads the balance and the lock's status).
+  useSecondTicker(status?.expiresAt ?? 0, setNow);
   // An unlock window may not reach into the next downtime (the server refuses it too).
   const nextDowntime = status?.nextDowntimeAt ?? 0;
   const untilDowntime = nextDowntime > 0 ? minutesUntil(nextDowntime, now) : Infinity;
@@ -61,7 +66,12 @@ export function ScreenTimeControl() {
           const native = await screenTimePlugin.status();
           if (!cancelled) setStatus(native);
           const session = await currentSession(profile.id);
-          if (session && session.device_id === native.deviceId && session.id !== native.sessionId && !cancelled) {
+          // An unlock the child ended early that the database has not heard about yet (offline): tell it
+          // again, so the minutes come back and a new unlock is possible. Never offered as a retry.
+          if (session && session.id === native.endedSessionId) {
+            const ended = await endScreenTimeSession(session.id).catch(() => null);
+            if (ended && !cancelled) setBalance(ended.balance);
+          } else if (session && session.device_id === native.deviceId && session.id !== native.sessionId && !cancelled) {
             pending.current = { id: session.id, minutes: session.minutes };
             setMinutes(session.minutes);
             setError('Tiden är reserverad. Tryck på Försök igen för att slutföra upplåsningen.');
@@ -93,6 +103,28 @@ export function ScreenTimeControl() {
     setStatus(await screenTimePlugin.status());
     pending.current = null;
     setNow(Date.now());
+  });
+  // Ends the running unlock now: the phone first, so the apps lock at once; then the database gives
+  // back the unused minutes.
+  const endUnlock = () => perform(async () => {
+    const id = status?.sessionId;
+    if (!id || !status || status.expiresAt <= Date.now()) return;
+    setStatus(await endWindow(id));
+    setNow(Date.now());
+    try {
+      const ended = await endScreenTimeSession(id);
+      if (ended) {
+        setBalance(ended.balance);
+        toast.success('Skärmtiden är avslutad', {
+          description: ended.refundedMinutes > 0 ? `${ended.refundedMinutes} min tillbaka till ditt saldo.` : undefined,
+        });
+      } else {
+        toast('Skärmtiden är avslutad', { description: 'Minuterna som var kvar kunde inte läggas tillbaka.' });
+      }
+    } catch {
+      // Locked already; the next refresh tells the database again (endedSessionId).
+      toast('Skärmtiden är avslutad', { description: 'Minuterna som var kvar kommer tillbaka när du har internet.' });
+    }
   });
   const canActivate = !!pending.current || (Number.isInteger(chosen) && chosen >= 1 && chosen <= maxMinutes);
   const mode = status ? lockModeOf(status) : 'selected';
@@ -147,12 +179,14 @@ export function ScreenTimeControl() {
           </p>
         </div>
       ) : active > 0 ? (
-        <div role="status" className="rounded-2xl bg-primary/10 p-4 text-center">
+        <div className="rounded-2xl bg-primary/10 p-4 text-center">
           <p className="text-sm text-muted-foreground">Apparna är upplåsta</p>
-          <p className="font-display text-4xl font-bold tabular-nums text-foreground">
-            {Math.floor(active / 60)}:{String(active % 60).padStart(2, '0')}
+          {/* role="timer": updates every second without being read aloud each time. */}
+          <p role="timer" aria-label="Tid kvar" className="font-display text-4xl font-bold tabular-nums text-foreground">
+            {formatCountdown(active)}
           </p>
           <p className="text-xs text-muted-foreground">kvar</p>
+          <EndUnlockButton expiresAt={status.expiresAt} busy={busy} onEnd={() => void endUnlock()} />
         </div>
       ) : maxMinutes < 1 && !pending.current ? (
         <p className="rounded-2xl bg-muted/60 p-4 text-sm text-muted-foreground">
