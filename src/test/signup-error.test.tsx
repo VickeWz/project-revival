@@ -27,7 +27,7 @@ it.each([
   fireEvent.change(screen.getByLabelText("Lösenord"), { target: { value: "replacement-fixture" } });
   fireEvent.click(screen.getByRole("button", { name: /^Skapa konto$/ }));
   await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
-  expect(mocks.signUp).toHaveBeenLastCalledWith("signup-check@example.com", "replacement-fixture", "Test", "parent");
+  expect(mocks.signUp).toHaveBeenLastCalledWith("signup-check@example.com", "replacement-fixture", "Test", "parent", null);
   expect(await screen.findByRole("heading", { name: "Välkommen tillbaka" })).toBeInTheDocument();
 });
 
