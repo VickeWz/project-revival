@@ -43,7 +43,8 @@ class HealthKitService {
     }
   }
 
-  async requestAuthorization(): Promise<boolean> {
+  /** `prompt` is for Android (Health Connect's screen); iPhone shows Hälsa's sheet itself when it needs to. */
+  async requestAuthorization(_options: { prompt?: boolean } = {}): Promise<boolean> {
     if (!this.isNative) {
       console.log('HealthKit is only available on native iOS devices');
       return false;
