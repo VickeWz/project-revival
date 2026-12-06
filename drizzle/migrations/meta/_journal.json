@@ -162,6 +162,20 @@
       "when": 1796552991438,
       "tag": "0022_double_pass_curve_60_daily_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796562302412,
+      "tag": "0023_fifteen_movement_challenges",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796562314072,
+      "tag": "0024_correct_week_10km_description",
+      "breakpoints": true
     }
   ]
 }
