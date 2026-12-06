@@ -158,7 +158,9 @@ export function ScreenTimeControl() {
           <Button variant="outline" className="h-12 w-full" disabled={busy} onClick={() => void perform(async () => setStatus(await screenTimePlugin.authorize()))}>
             <ShieldCheck className="h-4 w-4" />Godkänn med förälder
           </Button>
-          <p className="text-xs text-muted-foreground">Första gången behöver en förälder godkänna Skärmtid på den här telefonen.</p>
+          <p className="text-xs text-muted-foreground">
+            Första gången behöver en förälder godkänna Skärmtid på den här telefonen. Efter det kan bara en förälder ta bort GameRun.
+          </p>
         </div>
       ) : mode === 'all' && status.needsAllowedApps ? (
         <div className="space-y-2">

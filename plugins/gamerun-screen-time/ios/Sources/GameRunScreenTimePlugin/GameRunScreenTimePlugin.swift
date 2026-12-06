@@ -110,7 +110,8 @@ public class GameRunScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
             guard self.ready(call) else { return }
             Task { @MainActor in
                 do {
-                    // Child authorization requires guardian approval in Apple Family Sharing.
+                    // Child authorization requires guardian approval in Apple Family Sharing. It also keeps the
+                    // child from deleting GameRun: only a guardian can (Apple's own protection, nothing to build).
                     try await AuthorizationCenter.shared.requestAuthorization(for: .child)
                     ScreenTimeState.reconcile()
                     call.resolve(self.payload())
