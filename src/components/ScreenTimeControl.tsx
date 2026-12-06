@@ -7,6 +7,7 @@ import { LockSettingsDrawer } from '@/components/LockSettingsDrawer';
 import { MinutePicker } from '@/components/MinutePicker';
 import { LockKeyhole, ShieldCheck, Unlock, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { askForNotificationsOnce, useLocalNotifications } from '@/hooks/useLocalNotifications';
 import { useSecondTicker } from '@/hooks/useSecondTicker';
 import { usePhoneRules } from '@/components/DeviceRulesProvider';
 import { supabase } from '@/integrations/supabase/client';
@@ -36,6 +37,8 @@ export function ScreenTimeControl() {
   // The countdown moves every second, computed from the absolute end time (the 3-second poll below
   // only reads the balance and the lock's status).
   useSecondTicker(status?.expiresAt ?? 0, setNow);
+  // Notifications on the phone: before the unlock ends, before minutes run out, and a reminder to move.
+  useLocalNotifications(profile?.role === 'child' ? profile.id : undefined, status, budget);
   // An unlock window may not reach into the next downtime (the server refuses it too).
   const nextDowntime = status?.nextDowntimeAt ?? 0;
   const untilDowntime = nextDowntime > 0 ? minutesUntil(nextDowntime, now) : Infinity;
@@ -103,6 +106,7 @@ export function ScreenTimeControl() {
     setStatus(await screenTimePlugin.status());
     pending.current = null;
     setNow(Date.now());
+    void askForNotificationsOnce(profile?.id);
   });
   // Ends the running unlock now: the phone first, so the apps lock at once; then the database gives
   // back the unused minutes.
