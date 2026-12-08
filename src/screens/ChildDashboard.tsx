@@ -151,9 +151,9 @@ function EarnTile({ to, icon: Icon, title }: {
   return (
     <Link
       to={to}
-      className="flex flex-col justify-between gap-5 rounded-3xl border border-reward/30 bg-reward/10 p-4 transition-colors active:scale-[0.98]"
+      className="flex flex-col justify-between gap-5 rounded-3xl border border-border bg-card p-4 shadow-card transition-colors active:scale-[0.98]"
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-reward text-reward-foreground">
+      <span className="icon-tile flex h-11 w-11 items-center justify-center rounded-2xl">
         <Icon className="h-5 w-5" />
       </span>
       <span className="flex items-center justify-between font-display text-lg font-bold text-foreground">

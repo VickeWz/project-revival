@@ -34,7 +34,7 @@ export const BottomNav = () => {
                 <span
                   className={cn(
                     "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
-                    isActive && "bg-primary/15",
+                    isActive && "bg-secondary",
                   )}
                 >
                   <Icon className="h-6 w-6" aria-hidden="true" />

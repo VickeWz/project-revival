@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:opacity-90 shadow-glow-primary",
+        default: "bg-primary bg-primary-gradient text-primary-foreground hover:opacity-90 shadow-glow-primary",
         destructive: "bg-danger text-danger-foreground hover:bg-danger/90",
         outline: "border-2 border-primary bg-transparent text-primary hover:bg-primary hover:text-primary-foreground",
         // Neutral surface: white text on the light-blue --secondary only reached ~2.9:1 contrast.

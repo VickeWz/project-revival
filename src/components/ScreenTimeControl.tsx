@@ -139,7 +139,7 @@ export function ScreenTimeControl() {
   const pickBlocked = () => void perform(async () => setStatus(await screenTimePlugin.selectApps()));
 
   return (
-    <section aria-labelledby="balance-heading" className="space-y-5 rounded-3xl border border-primary/25 bg-card p-5">
+    <section aria-labelledby="balance-heading" className="card-metal space-y-5 rounded-3xl p-5">
       <div>
         <h2 id="balance-heading" className="text-sm font-semibold text-muted-foreground">Din skärmtid</h2>
         <p className="mt-1 font-display text-5xl font-bold tabular-nums text-primary">
