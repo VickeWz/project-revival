@@ -9,6 +9,7 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* The dark look is gone; "dark:" classes stay inert (no element has the class "dark"). */
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -84,9 +85,8 @@
  * Ljust (the default): white, navy and silver. A white ground with hairline silver borders, navy
  * (#0B1F3A) for what matters (buttons, the balance, selected choices), silver as a quiet finish (the
  * metallic edge on the main cards, icon tiles), light blue (#6CB8FF → #2F80ED) for every progress bar
- * and ring, and green (#1D7A53) only as text for minutes earned. The phone's own typeface. The earlier
- * dark look is the .dark block below; Inställningar → Utseende switches between them (src/lib/theme.ts
- * puts the class "dark" on <html>). The approved preview is the design canvas "GameRun – nytt
+ * and ring, and green (#1D7A53) only as text for minutes earned. The phone's own typeface. There is no dark look
+ * any more (src/lib/theme.ts keeps <html> light). The approved preview is the design canvas "GameRun – nytt
  * färgtema: vit, mörkblå och silver".
  */
 :root {
@@ -148,69 +148,6 @@
   --sidebar-accent-foreground: hsl(214 68% 14%);
   --sidebar-border: hsl(218 15% 91%);
   --sidebar-ring: hsl(214 84% 56%);
-}
-
-/* Mörkt: the earlier look. */
-.dark {
-  color-scheme: dark;
-  --background: hsl(220 20% 2%);
-  --foreground: hsl(0 0% 100%);
-  --card: hsl(220 15% 6%);
-  --card-foreground: hsl(0 0% 100%);
-  --popover: hsl(220 15% 6%);
-  --popover-foreground: hsl(0 0% 100%);
-  --primary: hsl(200 100% 50%);
-  --primary-foreground: hsl(220 20% 2%);
-  --secondary: hsl(210 100% 60%);
-  --secondary-foreground: hsl(0 0% 100%);
-  --muted: hsl(220 15% 12%);
-  --muted-foreground: hsl(220 10% 55%);
-  --accent: hsl(200 100% 50%);
-  --accent-foreground: hsl(220 20% 2%);
-  --destructive: hsl(0 84% 60%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(220 15% 18%);
-  --input: hsl(220 15% 18%);
-  --ring: hsl(200 100% 50%);
-  /* Earning colour: everything you earn (passes, tasks, +minutes) is green; your balance is blue. */
-  --reward: hsl(152 76% 48%);
-  --reward-foreground: hsl(220 20% 2%);
-  /* Filled red buttons. --destructive stays the (lighter) red for text on the dark background;
-     white on --destructive only reached ~3.8:1, white on --danger passes 4.5:1. */
-  --danger: hsl(0 64% 50%);
-  --danger-foreground: hsl(0 0% 100%);
-  --radius: 1rem;
-  --gradient-activity: linear-gradient(135deg, hsl(200 100% 50%) 0%, hsl(210 100% 60%) 100%);
-  --gradient-reward: linear-gradient(135deg, hsl(200 100% 50%) 0%, hsl(190 100% 45%) 100%);
-  --gradient-hero: linear-gradient(135deg, hsl(200 100% 50%) 0%, hsl(220 100% 55%) 50%, hsl(240 80% 60%) 100%);
-  --gradient-glass: linear-gradient(135deg, rgba(0,10,30,0.9) 0%, rgba(0,20,50,0.7) 100%);
-  --gradient-glow: linear-gradient(135deg, hsl(200 100% 50% / 0.2) 0%, hsl(210 100% 60% / 0.1) 100%);
-  --shadow-soft: 0 4px 20px -4px hsl(200 100% 50% / 0.2);
-  --shadow-glow-primary: 0 0 30px -5px hsl(200 100% 50% / 0.6);
-  --shadow-glow-secondary: 0 0 30px -5px hsl(210 100% 60% / 0.5);
-  --shadow-card: 0 8px 32px -12px hsl(200 100% 50% / 0.15);
-  --shadow-neon: 0 0 20px hsl(200 100% 50% / 0.4), 0 0 40px hsl(200 100% 50% / 0.2), 0 0 60px hsl(200 100% 50% / 0.1);
-  --app-font-display: 'Space Grotesk', sans-serif;
-  --app-font-body: 'Nunito', sans-serif;
-  --sidebar: hsl(220 20% 3%);
-  --sidebar-foreground: hsl(0 0% 90%);
-  --sidebar-primary: hsl(200 100% 50%);
-  --sidebar-primary-foreground: hsl(220 20% 2%);
-  --sidebar-accent: hsl(220 15% 10%);
-  --sidebar-accent-foreground: hsl(0 0% 90%);
-  --sidebar-border: hsl(220 15% 18%);
-  --sidebar-ring: hsl(200 100% 50%);
-  /* The light look's new pieces, in the dark look's own colours. */
-  --progress: hsl(200 100% 50%);
-  --progress-light: hsl(210 100% 60%);
-  --gradient-progress: linear-gradient(90deg, hsl(200 100% 50%) 0%, hsl(210 100% 60%) 100%);
-  --gradient-progress-vertical: linear-gradient(180deg, hsl(200 100% 50%) 0%, hsl(210 100% 60%) 100%);
-  --gradient-primary: linear-gradient(180deg, hsl(200 100% 50%) 0%, hsl(200 100% 50%) 100%);
-  --gradient-navy-card: linear-gradient(160deg, hsl(220 15% 8%) 0%, hsl(220 15% 6%) 100%);
-  --navy-card-border: hsl(220 15% 18%);
-  --metal-edge: linear-gradient(hsl(220 15% 18%), hsl(220 15% 18%));
-  --silver-tile: linear-gradient(hsl(220 15% 12%), hsl(220 15% 12%));
-  --silver-tile-border: hsl(220 15% 18%);
 }
 
 @layer base {

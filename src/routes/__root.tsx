@@ -17,7 +17,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { DeviceBindingGate } from "@/components/DeviceBindingGate";
 import { DeviceRulesProvider } from "@/components/DeviceRulesProvider";
-import { applyTheme, storedTheme } from "@/lib/theme";
+import { applyLightLook } from "@/lib/theme";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -80,8 +80,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-// The saved look (light by default, or dark) before the app first paints.
-if (typeof window !== "undefined") applyTheme(storedTheme());
+// The one look (white, navy and silver) before the app first paints.
+if (typeof window !== "undefined") applyLightLook();
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
