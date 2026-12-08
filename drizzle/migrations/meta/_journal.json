@@ -183,6 +183,13 @@
       "when": 1796757034345,
       "tag": "0025_iq_training_quiz_and_memory",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796757218726,
+      "tag": "0026_claim_challenge_minutes",
+      "breakpoints": true
     }
   ]
 }

@@ -578,6 +578,7 @@ export type Database = {
         Row: {
           challenge_id: string
           child_id: string
+          claimed_at: string | null
           minutes: number
           pass_id: string | null
           period_start: string
@@ -587,6 +588,7 @@ export type Database = {
         Insert: {
           challenge_id: string
           child_id: string
+          claimed_at?: string | null
           minutes: number
           pass_id?: string | null
           period_start: string
@@ -595,6 +597,7 @@ export type Database = {
         Update: {
           challenge_id?: string
           child_id?: string
+          claimed_at?: string | null
           minutes?: number
           pass_id?: string | null
           period_start?: string
@@ -1085,6 +1088,10 @@ export type Database = {
         Args: { p_day: string; p_steps: number }
         Returns: Json
       }
+      claim_movement_challenge: {
+        Args: { p_challenge_id: string; p_period_start: string }
+        Returns: Json
+      }
       complete_step_pass: {
         Args: {
           p_active_minutes: number
@@ -1134,6 +1141,10 @@ export type Database = {
         Returns: number
       }
       memory_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      movement_challenge_claims: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       movement_challenge_progress: {
         Args: { p_child: string; p_day: string }
         Returns: {
