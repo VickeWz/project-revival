@@ -176,6 +176,13 @@
       "when": 1796562314072,
       "tag": "0024_correct_week_10km_description",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796757034345,
+      "tag": "0025_iq_training_quiz_and_memory",
+      "breakpoints": true
     }
   ]
 }

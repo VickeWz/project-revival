@@ -532,6 +532,48 @@ export type Database = {
           },
         ]
       }
+      memory_rounds: {
+        Row: {
+          day: string
+          earned_minutes: number
+          exercise: string
+          id: string
+          profile_id: string
+          sequences: number
+          started_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          earned_minutes?: number
+          exercise: string
+          id: string
+          profile_id: string
+          sequences?: number
+          started_at: string
+          updated_at?: string
+        }
+        Update: {
+          day?: string
+          earned_minutes?: number
+          exercise?: string
+          id?: string
+          profile_id?: string
+          sequences?: number
+          started_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_rounds_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       movement_challenge_rewards: {
         Row: {
           challenge_id: string
@@ -1087,6 +1129,11 @@ export type Database = {
       }
       is_child_of_profile: { Args: { profile_id: string }; Returns: boolean }
       is_parent_of_profile: { Args: { profile_id: string }; Returns: boolean }
+      memory_minutes: {
+        Args: { p_from: number; p_to: number }
+        Returns: number
+      }
+      memory_status: { Args: Record<PropertyKey, never>; Returns: Json }
       movement_challenge_progress: {
         Args: { p_child: string; p_day: string }
         Returns: {
@@ -1137,6 +1184,15 @@ export type Database = {
       release_child_device: { Args: { p_child_id: string }; Returns: Json }
       reward_movement_challenges: {
         Args: { p_child: string; p_day: string; p_pass: string }
+        Returns: Json
+      }
+      save_memory_round: {
+        Args: {
+          p_exercise: string
+          p_id: string
+          p_sequences: number
+          p_started_at: string
+        }
         Returns: Json
       }
       set_daily_screen_time: {
