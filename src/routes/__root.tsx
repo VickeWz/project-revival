@@ -16,6 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { DeviceBindingGate } from "@/components/DeviceBindingGate";
+import { UnlockLiveBridge } from "@/components/UnlockLiveBridge";
 import { DeviceRulesProvider } from "@/components/DeviceRulesProvider";
 import { applyLightLook } from "@/lib/theme";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -204,6 +205,7 @@ function RootComponent() {
             <Outlet />
             {/* A child account works on one phone only. */}
             <DeviceBindingGate />
+            <UnlockLiveBridge />
           </MotionConfig>
           </DeviceRulesProvider>
         </AuthProvider>

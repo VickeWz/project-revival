@@ -15,6 +15,7 @@ import { claimDailyScreenTimeOnce, dailyMaxReached, formatExpiry, type DailyClai
 import { formatClock, minutesUntil } from '@/lib/device-rules';
 import { formatCountdown, lockModeOf, remainingSeconds } from '@/lib/screen-time';
 import { activateTime, currentSession, endScreenTimeSession, endWindow, screenTimeAvailable, screenTimePlugin } from '@/services/screenTime';
+import { endUnlockLive, startUnlockLive } from '@/services/unlockLive';
 
 const MAX_ACTIVATION = 180;
 
@@ -44,6 +45,28 @@ export function ScreenTimeControl() {
   const untilDowntime = nextDowntime > 0 ? minutesUntil(nextDowntime, now) : Infinity;
   const maxMinutes = Math.min(MAX_ACTIVATION, balance ?? 0, untilDowntime);
   const chosen = pending.current ? pending.current.minutes : Math.max(1, Math.min(minutes, maxMinutes));
+
+  // The running unlock on the lock screen (a Live Activity): shown while it runs, also after GameRun was
+  // closed and opened again, and gone when it ends. The phone counts down by itself.
+  const liveStart = useRef<{ id: string; at: number; minutes: number } | null>(null);
+  const running = active > 0;
+  useEffect(() => {
+    if (!available) return;
+    const id = status?.sessionId;
+    const expiresAt = status?.expiresAt ?? 0;
+    if (running && id && expiresAt > Date.now()) {
+      const known = liveStart.current?.id === id ? liveStart.current : null;
+      void startUnlockLive({
+        sessionId: id,
+        startedAt: known?.at ?? Date.now(),
+        expiresAt,
+        minutes: known?.minutes ?? Math.ceil((expiresAt - Date.now()) / 60_000),
+        balance: balance ?? -1,
+      });
+    } else {
+      void endUnlockLive();
+    }
+  }, [available, running, status?.sessionId, status?.expiresAt, balance]);
 
   useEffect(() => {
     if (!profile) return;
@@ -102,6 +125,7 @@ export function ScreenTimeControl() {
     const request = pending.current ?? { id: crypto.randomUUID(), minutes: chosen };
     pending.current = request;
     const session = await activateTime(request.id, request.minutes);
+    liveStart.current = { id: session.id, at: Date.now(), minutes: session.minutes };
     setBalance(session.balance_after);
     setStatus(await screenTimePlugin.status());
     pending.current = null;
@@ -114,6 +138,7 @@ export function ScreenTimeControl() {
     const id = status?.sessionId;
     if (!id || !status || status.expiresAt <= Date.now()) return;
     setStatus(await endWindow(id));
+    void endUnlockLive(id);
     setNow(Date.now());
     try {
       const ended = await endScreenTimeSession(id);
