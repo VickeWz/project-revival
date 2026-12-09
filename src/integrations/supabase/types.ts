@@ -1123,6 +1123,9 @@ export type Database = {
         Returns: Json
       }
       create_device_change_code: { Args: { p_child_id: string }; Returns: Json }
+      delete_account_data: { Args: { p_profile: string }; Returns: undefined }
+      delete_child_account: { Args: { p_child_id: string }; Returns: Json }
+      delete_my_account: { Args: { p_code?: string }; Returns: Json }
       end_screen_time_session: { Args: { p_id: string }; Returns: Json }
       expire_screen_time: { Args: { p_child: string }; Returns: number }
       grant_screen_time: {

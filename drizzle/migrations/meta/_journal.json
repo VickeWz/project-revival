@@ -190,6 +190,13 @@
       "when": 1796757218726,
       "tag": "0026_claim_challenge_minutes",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796843765255,
+      "tag": "0027_delete_account_and_profile_column_grants",
+      "breakpoints": true
     }
   ]
 }
