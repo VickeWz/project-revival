@@ -56,6 +56,8 @@ interface ScreenTimePlugin {
   endWindow(options: { sessionId: string }): Promise<ScreenTimeStatus>;
   /** Android only (project-revival-android): the home-screen apps, for picking apps in the parent app. */
   installedApps(): Promise<{ apps: { id: string; name: string }[] }>;
+  /** Android only: the home-screen apps' icons as small data URLs, shared with linked parents. */
+  appIcons(): Promise<{ icons: { id: string; icon: string }[] }>;
 }
 export const screenTimePlugin = registerPlugin<ScreenTimePlugin>('GameRunScreenTime');
 export const screenTimeAvailable = () => Capacitor.getPlatform() === 'ios' && Capacitor.isPluginAvailable('GameRunScreenTime');
