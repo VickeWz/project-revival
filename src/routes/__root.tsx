@@ -17,6 +17,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { DeviceBindingGate } from "@/components/DeviceBindingGate";
 import { UnlockLiveBridge } from "@/components/UnlockLiveBridge";
+import { PassEndBridge } from "@/components/PassEndBridge";
 import { DeviceRulesProvider } from "@/components/DeviceRulesProvider";
 import { applyLightLook } from "@/lib/theme";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -206,6 +207,7 @@ function RootComponent() {
             {/* A child account works on one phone only. */}
             <DeviceBindingGate />
             <UnlockLiveBridge />
+            <PassEndBridge />
           </MotionConfig>
           </DeviceRulesProvider>
         </AuthProvider>
