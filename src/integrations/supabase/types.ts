@@ -160,6 +160,7 @@ export type Database = {
       child_apps: {
         Row: {
           child_id: string
+          icon: string | null
           label: string
           package_name: string
           updated_at: string
@@ -167,12 +168,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           child_id: string
+          icon?: string | null
           label: string
           package_name: string
           updated_at?: string
         }
         Update: {
           child_id?: string
+          icon?: string | null
           label?: string
           package_name?: string
           updated_at?: string
@@ -1209,6 +1212,7 @@ export type Database = {
         }
         Returns: Json
       }
+      set_child_app_icons: { Args: { p_icons: Json }; Returns: number }
       set_daily_screen_time: {
         Args: { p_child_id: string; p_minutes: number }
         Returns: Json
