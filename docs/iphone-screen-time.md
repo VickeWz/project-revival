@@ -79,6 +79,22 @@ Pluginen vägrar aktivering om App Group eller det inbäddade monitor-tillägget
 3. `GameRunMonitor` = YES i tilläggets Info (target GameRunMonitor → Info).
 Bygg sedan om med Clean Build Folder och ta bort appen från telefonen innan du kör igen.
 
+## 3b. Spärrskärmen i GameRuns stil (valfritt men rekommenderat)
+
+När barnet öppnar en låst app visar iOS en egen spärrskärm. Utan tillägg är den grå med texten "Begränsad". Med tillägget **GameRunShield** blir den vit och mörkblå med GameRuns logga:
+- rubriken säger vilken app som är låst ("TikTok är låst"),
+- texten säger hur barnet låser upp ("Lås upp med din skärmtid i GameRun …"),
+- knappen heter **Stäng**.
+
+Apple bestämmer layouten. GameRun väljer bara färger, logga och text.
+
+1. **File → New → Target → Shield Configuration Extension**. Namnge det **GameRunShield**. Använd samma team och minst iOS 16.
+2. Ta bort Swift-filen Xcode skapade i mappen GameRunShield (**Move to Trash**).
+3. Lägg till `plugins/gamerun-screen-time/ios/Shield/GameRunShieldConfiguration.swift` via **Add Files to…**, utan att göra en ny kopia. Markera bara **GameRunShield** som target membership.
+4. I tilläggets Info ska `NSExtension → NSExtensionPrincipalClass` vara `$(PRODUCT_MODULE_NAME).GameRunShieldConfiguration`. `ios/Shield/Info.plist` i pluginmappen visar nycklarna.
+5. Kontrollera att **App → Build Phases → Embed Foundation Extensions** innehåller `GameRunShield.appex`.
+6. Kör appen, lås upp och vänta tills tiden går ut, eller öppna en låst app. Spärrskärmen ska vara vit med GameRuns logga.
+
 ## 4. Genomför första testet
 
 1. Logga in som barn i GameRun. Startsidan visar **Min skärmtid**.
