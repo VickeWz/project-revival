@@ -204,6 +204,13 @@
       "when": 1796843891199,
       "tag": "0028_child_app_icons",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796844018628,
+      "tag": "0029_memory_play_rewards",
+      "breakpoints": true
     }
   ]
 }

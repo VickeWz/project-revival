@@ -541,6 +541,7 @@ export type Database = {
           earned_minutes: number
           exercise: string
           id: string
+          play_number: number | null
           profile_id: string
           sequences: number
           started_at: string
@@ -552,6 +553,7 @@ export type Database = {
           earned_minutes?: number
           exercise: string
           id: string
+          play_number?: number | null
           profile_id: string
           sequences?: number
           started_at: string
@@ -562,6 +564,7 @@ export type Database = {
           earned_minutes?: number
           exercise?: string
           id?: string
+          play_number?: number | null
           profile_id?: string
           sequences?: number
           started_at?: string
@@ -1142,8 +1145,8 @@ export type Database = {
       }
       is_child_of_profile: { Args: { profile_id: string }; Returns: boolean }
       is_parent_of_profile: { Args: { profile_id: string }; Returns: boolean }
-      memory_minutes: {
-        Args: { p_from: number; p_to: number }
+      memory_play_minutes: {
+        Args: { p_play_number: number; p_record: number; p_sequences: number }
         Returns: number
       }
       memory_status: { Args: Record<PropertyKey, never>; Returns: Json }
